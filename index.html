@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OJHS Hub - an independent student dashboard">
+  <title>OJHS Hub</title>
+
+  <style>
+    :root {
+      --background: linear-gradient(135deg, #12233f, #24568a);
+      --panel: rgba(12, 24, 43, 0.82);
+      --text: #f7fbff;
+      --muted: #b9c9dc;
+      --accent: #60a5fa;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: var(--background);
+      font-family: Inter, system-ui, sans-serif;
+    }
+
+    button,
+    a,
+    textarea {
+      font: inherit;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 22px;
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .clock {
+      color: var(--muted);
+    }
+
+    main {
+      width: min(1050px, calc(100% - 32px));
+      margin: 48px auto;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+      font-size: clamp(2rem, 6vw, 4rem);
+    }
+
+    .subtitle {
+      margin-top: 0;
+      color: var(--muted);
+    }
+
+    .apps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .app {
+      min-height: 130px;
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      color: var(--text);
+      background: var(--panel);
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+
+    .app:hover,
+    .app:focus-visible {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .icon {
+      display: block;
+      margin-bottom: 16px;
+      font-size: 2rem;
+    }
+
+    dialog {
+      width: min(600px, calc(100% - 32px));
+      border: 1px solid #334155;
+      border-radius: 18px;
+      color: var(--text);
+      background: #0f172a;
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.65);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 260px;
+      padding: 14px;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      color: var(--text);
+      background: #111827;
+      resize: vertical;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .dialog-actions button {
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    footer {
+      padding: 32px 16px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">OJHS HUB</div>
+    <div id="clock" class="clock"></div>
+  </header>
+
+  <main>
+    <h1>Your student dashboard</h1>
+    <p class="subtitle">Useful tools and approved resources in one place.</p>
+
+    <section class="apps" aria-label="Applications">
+      <a class="app" href="https://www.desmos.com/calculator" target="_blank"
+         rel="noopener noreferrer">
+        <span class="icon">🧮</span>
+        Calculator
+      </a>
+
+      <a class="app" href="https://www.khanacademy.org/" target="_blank"
+         rel="noopener noreferrer">
+        <span class="icon">📚</span>
+        Study
+      </a>
+
+      <button class="app" id="notesButton" type="button">
+        <span class="icon">📝</span>
+        Notepad
+      </button>
+
+      <button class="app" id="themeButton" type="button">
+        <span class="icon">🎨</span>
+        Change theme
+      </button>
+    </section>
+  </main>
+
+  <dialog id="notesDialog">
+    <h2>Notepad</h2>
+    <textarea id="notes" aria-label="Notes"
+              placeholder="Write your notes here..."></textarea>
+
+    <div class="dialog-actions">
+      <button id="clearNotes" type="button">Clear</button>
+      <button id="closeNotes" type="button">Close</button>
+    </div>
+  </dialog>
+
+  <footer>
+    Independent student project - not affiliated with OJUSD or Aeries.
+  </footer>
+
+  <script>
+    const clock = document.querySelector("#clock");
+    const dialog = document.querySelector("#notesDialog");
+    const notes = document.querySelector("#notes");
+
+    function updateClock() {
+      clock.textContent = new Intl.DateTimeFormat(undefined, {
+        weekday: "short",
+        hour: "numeric",
+        minute: "2-digit"
+      }).format(new Date());
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    notes.value = localStorage.getItem("ojhs-notes") || "";
+
+    notes.addEventListener("input", () => {
+      localStorage.setItem("ojhs-notes", notes.value);
+    });
+
+    document.querySelector("#notesButton").addEventListener("click", () => {
+      dialog.showModal();
+    });
+
+    document.querySelector("#closeNotes").addEventListener("click", () => {
+      dialog.close();
+    });
+
+    document.querySelector("#clearNotes").addEventListener("click", () => {
+      notes.value = "";
+      localStorage.removeItem("ojhs-notes");
+    });
+
+    const themes = [
+      "linear-gradient(135deg, #12233f, #24568a)",
+      "linear-gradient(135deg, #312e81, #7e22ce)",
+      "linear-gradient(135deg, #064e3b, #0f766e)"
+    ];
+
+    let themeIndex = 0;
+
+    document.querySelector("#themeButton").addEventListener("click", () => {
+      themeIndex = (themeIndex + 1) % themes.length;
+      document.documentElement.style.setProperty(
+        "--background",
+        themes[themeIndex]
+      );
+    });
+  </script>
+</body>
+</html>
